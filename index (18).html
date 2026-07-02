@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilim Sinovi — Ma'lumotlar Tuzilmalari va Algoritmlar</title>
+<style>
+  :root{
+    --paper:#ffffff;
+    --cloud:#f7f7f8;
+    --mist:#eeeef0;
+    --line:#e4e4e8;
+    --ink:#1c1c22;
+    --ink-soft:#57575f;
+    --ink-faint:#96969e;
+    --accent:#2f6f5e;
+    --accent-soft:#e6efec;
+    --accent-deep:#1f4d40;
+    --good:#1f8a4c;
+    --good-bg:#e9f7ef;
+    --bad:#c93b3b;
+    --bad-bg:#fbeaea;
+    --gold:#b8892b;
+    --gold-bg:#fbf3e2;
+    --radius-lg:26px;
+    --radius-md:18px;
+    --radius-sm:12px;
+    --shadow-sm: 0 1px 2px rgba(20,20,30,.04), 0 1px 1px rgba(20,20,30,.03);
+    --shadow-md: 0 10px 30px -12px rgba(20,20,30,.12), 0 2px 8px -2px rgba(20,20,30,.06);
+    --shadow-lg: 0 24px 60px -20px rgba(20,20,30,.18), 0 6px 16px -6px rgba(20,20,30,.08);
+    --serif: 'Iowan Old Style','Palatino Linotype','Book Antiqua', Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  #app{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: clamp(18px, 4vw, 48px);
+  }
+  .wrap{
+    width:100%;
+    max-width:920px;
+    margin:0 auto;
+  }
+  h1,h2,h3{ font-family:var(--serif); font-weight:600; letter-spacing:-0.01em; margin:0; }
+  button{ font-family:inherit; }
+  ::selection{ background: var(--accent-soft); color:var(--accent-deep); }
+
+  a.silent, button.silent{
+    all:unset; cursor:pointer;
+  }
+
+  /* ---------- Screen transitions ---------- */
+  .screen{
+    animation: rise .5s cubic-bezier(.22,.8,.28,1) both;
+  }
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .fade-out{
+    animation: fadeOut .22s ease both;
+  }
+  @keyframes fadeOut{
+    to{ opacity:0; transform: translateY(-8px); }
+  }
+
+  /* ---------- Home ---------- */
+  .home-header{
+    text-align:center;
+    margin-bottom: clamp(28px, 5vw, 48px);
+    padding-top: clamp(10px, 3vw, 28px);
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:7px 14px;
+    border-radius:999px;
+    font-weight:600;
+    margin-bottom:18px;
+  }
+  .home-header h1{
+    font-size: clamp(30px, 5vw, 44px);
+    line-height:1.1;
+    color:var(--ink);
+    margin-bottom:14px;
+  }
+  .home-header p{
+    color:var(--ink-soft);
+    font-size:16px;
+    max-width:520px;
+    margin:0 auto;
+    line-height:1.6;
+  }
+
+  .cat-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:18px;
+  }
+  @media (max-width:640px){
+    .cat-grid{ grid-template-columns: 1fr; }
+  }
+
+  .cat-card{
+    position:relative;
+    text-align:left;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    padding:26px 24px;
+    cursor:pointer;
+    box-shadow:var(--shadow-sm);
+    transition: transform .35s cubic-bezier(.22,.8,.28,1), box-shadow .35s ease, border-color .35s ease;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    overflow:hidden;
+  }
+  .cat-card::before{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(120px 90px at 85% -10%, var(--accent-soft), transparent 70%);
+    opacity:0;
+    transition:opacity .4s ease;
+  }
+  .cat-card:hover{
+    transform: translateY(-4px);
+    box-shadow:var(--shadow-md);
+    border-color:#dcdce2;
+  }
+  .cat-card:hover::before{ opacity:1; }
+  .cat-card:active{ transform: translateY(-1px) scale(.995); }
+
+  .cat-icon{
+    width:52px; height:52px;
+    border-radius:16px;
+    background:var(--cloud);
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px;
+    border:1px solid var(--line);
+  }
+  .cat-card h3{
+    font-size:19px;
+    color:var(--ink);
+  }
+  .cat-card .cat-desc{
+    color:var(--ink-soft);
+    font-size:13.5px;
+    line-height:1.5;
+    margin-top:-6px;
+  }
+  .cat-meta{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:4px;
+    font-size:12.5px;
+    color:var(--ink-faint);
+    position:relative;
+    z-index:1;
+  }
+  .cat-meta .pill{
+    background:var(--cloud);
+    border:1px solid var(--line);
+    padding:4px 10px;
+    border-radius:999px;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .cat-meta .best{
+    font-weight:700;
+    color:var(--accent);
+  }
+  .cat-arrow{
+    position:absolute;
+    top:24px; right:24px;
+    color:var(--ink-faint);
+    font-size:18px;
+    transition: transform .3s ease, color .3s ease;
+  }
+  .cat-card:hover .cat-arrow{ transform: translate(3px,-3px); color:var(--accent); }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    all:unset;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-weight:600;
+    font-size:15px;
+    padding:14px 26px;
+    border-radius:999px;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease;
+    user-select:none;
+    white-space:nowrap;
+  }
+  .btn:active{ transform: scale(.97); }
+  .btn[disabled]{ opacity:.4; cursor:not-allowed; pointer-events:none; }
+  .btn-primary{
+    background:var(--ink);
+    color:#fff;
+    box-shadow:var(--shadow-sm);
+  }
+  .btn-primary:hover{ background:#000; box-shadow:var(--shadow-md); }
+  .btn-accent{
+    background:var(--accent);
+    color:#fff;
+    box-shadow:var(--shadow-sm);
+  }
+  .btn-accent:hover{ background:var(--accent-deep); box-shadow:var(--shadow-md); }
+  .btn-ghost{
+    background:var(--cloud);
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{ background:var(--mist); }
+  .btn-outline{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+  }
+  .btn-outline:hover{ background:var(--cloud); color:var(--ink); }
+  .btn-sm{ padding:10px 18px; font-size:13.5px; }
+  .btn-wide{ width:100%; }
+
+  /* ---------- Test header ---------- */
+  .test-topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .test-cat-tag{
+    display:flex; align-items:center; gap:10px;
+    font-size:13.5px; font-weight:600; color:var(--ink-soft);
+  }
+  .test-cat-tag .dot{
+    width:8px; height:8px; border-radius:50%; background:var(--accent);
+  }
+  .test-progress-num{
+    font-size:13.5px; color:var(--ink-faint); font-weight:600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track{
+    width:100%;
+    height:6px;
+    background:var(--mist);
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:34px;
+  }
+  .progress-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--accent), #4a9c85);
+    border-radius:999px;
+    transition: width .5s cubic-bezier(.22,.8,.28,1);
+  }
+
+  /* ---------- Question card ---------- */
+  .q-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    padding: clamp(24px, 4vw, 42px);
+    box-shadow:var(--shadow-md);
+  }
+  .q-index{
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:14px;
+  }
+  .q-text{
+    font-family:var(--serif);
+    font-size: clamp(20px, 2.6vw, 26px);
+    line-height:1.42;
+    color:var(--ink);
+    margin-bottom:28px;
+    font-weight:600;
+  }
+
+  .shuffle-row{
+    display:flex; justify-content:flex-end; margin-bottom:14px;
+  }
+  .shuffle-btn{
+    all:unset; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12.5px; font-weight:600; color:var(--ink-soft);
+    background:var(--cloud);
+    border:1px solid var(--line);
+    padding:8px 14px; border-radius:999px;
+    transition: background .2s ease, transform .2s ease, color .2s ease;
+  }
+  .shuffle-btn:hover{ background:var(--mist); color:var(--ink); }
+  .shuffle-btn:active{ transform: rotate(180deg); }
+  .shuffle-btn svg{ transition: transform .5s ease; }
+  .shuffle-btn.spin svg{ transform: rotate(360deg); }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .opt{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    text-align:left;
+    padding:16px 18px;
+    border-radius:var(--radius-md);
+    border:1.5px solid var(--line);
+    background:var(--paper);
+    cursor:pointer;
+    transition: border-color .2s ease, background .2s ease, transform .15s ease, box-shadow .2s ease;
+    position:relative;
+  }
+  .opt:hover:not(.locked){
+    border-color:#c8c8d2;
+    background:var(--cloud);
+    transform: translateY(-1px);
+  }
+  .opt:active:not(.locked){ transform: translateY(0) scale(.995); }
+  .opt-letter{
+    flex:0 0 auto;
+    width:32px; height:32px;
+    border-radius:50%;
+    background:var(--cloud);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13px; color:var(--ink-soft);
+    transition: all .25s ease;
+  }
+  .opt-text{
+    font-size:15.5px;
+    color:var(--ink);
+    line-height:1.5;
+    flex:1;
+  }
+  .opt-icon{
+    flex:0 0 auto;
+    width:22px; height:22px;
+    opacity:0;
+    transform: scale(.5);
+    transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .opt.locked{ cursor:default; }
+  .opt.correct{
+    border-color:var(--good);
+    background:var(--good-bg);
+    animation: pop .4s ease;
+  }
+  .opt.correct .opt-letter{ background:var(--good); border-color:var(--good); color:#fff; }
+  .opt.correct .opt-icon{ opacity:1; transform:scale(1); color:var(--good); }
+  .opt.incorrect{
+    border-color:var(--bad);
+    background:var(--bad-bg);
+    animation: shake .4s ease;
+  }
+  .opt.incorrect .opt-letter{ background:var(--bad); border-color:var(--bad); color:#fff; }
+  .opt.incorrect .opt-icon{ opacity:1; transform:scale(1); color:var(--bad); }
+  .opt.dim{ opacity:.5; }
+
+  @keyframes pop{
+    0%{ transform:scale(1); } 40%{ transform:scale(1.015); } 100%{ transform:scale(1); }
+  }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-6px); }
+    40%{ transform:translateX(5px); }
+    60%{ transform:translateX(-3px); }
+    80%{ transform:translateX(2px); }
+  }
+
+  .feedback{
+    margin-top:20px;
+    padding:14px 18px;
+    border-radius:var(--radius-sm);
+    font-size:14.5px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    max-height:0;
+    opacity:0;
+    overflow:hidden;
+    transition: max-height .4s ease, opacity .35s ease, padding .4s ease, margin .4s ease;
+  }
+  .feedback.show{
+    max-height:80px;
+    opacity:1;
+  }
+  .feedback.good{ background:var(--good-bg); color:var(--good); }
+  .feedback.bad{ background:var(--bad-bg); color:var(--bad); }
+
+  /* ---------- Nav row ---------- */
+  .nav-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:28px;
+  }
+  .nav-row .side{ display:flex; gap:10px; }
+
+  /* ---------- Results ---------- */
+  .results-hero{
+    text-align:center;
+    padding: clamp(30px,5vw,46px) clamp(20px,4vw,40px);
+    background: var(--cloud);
+    border-radius:var(--radius-lg);
+    border:1px solid var(--line);
+    margin-bottom:26px;
+  }
+  .grade-ring{
+    width:132px; height:132px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:conic-gradient(var(--accent) calc(var(--pct,0)*1%), var(--mist) 0);
+    position:relative;
+  }
+  .grade-ring::before{
+    content:"";
+    position:absolute; inset:9px;
+    border-radius:50%;
+    background:var(--paper);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.04);
+  }
+  .grade-ring .grade-inner{
+    position:relative; z-index:1;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .grade-inner .pct{
+    font-family:var(--serif);
+    font-size:30px; font-weight:700; color:var(--ink);
+    line-height:1;
+  }
+  .grade-inner .letter{
+    font-size:12px; font-weight:700; color:var(--accent);
+    margin-top:4px; letter-spacing:.05em;
+  }
+  .results-hero h2{ font-size:22px; margin-bottom:6px; }
+  .results-hero p{ color:var(--ink-soft); font-size:14.5px; }
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns: repeat(4,1fr);
+    gap:12px;
+    margin-bottom:26px;
+  }
+  @media (max-width:640px){ .stat-grid{ grid-template-columns: repeat(2,1fr); } }
+  .stat-box{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:18px 16px;
+    text-align:center;
+    box-shadow:var(--shadow-sm);
+  }
+  .stat-box .val{ font-family:var(--serif); font-size:24px; font-weight:700; color:var(--ink); }
+  .stat-box .lbl{ font-size:12px; color:var(--ink-faint); margin-top:4px; text-transform:uppercase; letter-spacing:.06em; font-weight:600; }
+  .stat-box.good .val{ color:var(--good); }
+  .stat-box.bad .val{ color:var(--bad); }
+
+  .review-section h3{
+    font-size:17px; margin-bottom:16px; color:var(--ink);
+  }
+  .review-item{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:20px 22px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow-sm);
+  }
+  .review-q{
+    font-weight:600; font-size:15px; margin-bottom:14px; color:var(--ink);
+    font-family:var(--serif);
+  }
+  .review-row{
+    display:flex; gap:10px; align-items:flex-start;
+    font-size:13.5px; padding:8px 0;
+  }
+  .review-row .tag{
+    flex:0 0 auto;
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+    padding:3px 9px; border-radius:6px; margin-top:1px;
+  }
+  .review-row.wrong .tag{ background:var(--bad-bg); color:var(--bad); }
+  .review-row.right .tag{ background:var(--good-bg); color:var(--good); }
+  .review-row .txt{ color:var(--ink-soft); line-height:1.5; }
+  .review-row.right .txt{ color:var(--ink); }
+
+  .results-actions{
+    display:flex; gap:12px; margin-top:30px; flex-wrap:wrap;
+  }
+  .results-actions .btn{ flex:1; min-width:180px; }
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background:rgba(20,20,26,.35);
+    backdrop-filter: blur(3px);
+    display:flex; align-items:center; justify-content:center;
+    z-index:100;
+    padding:20px;
+    animation: fadeIn .25s ease;
+  }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  .modal-box{
+    background:var(--paper);
+    border-radius:var(--radius-lg);
+    padding:30px;
+    max-width:400px;
+    width:100%;
+    box-shadow:var(--shadow-lg);
+    animation: rise .35s cubic-bezier(.22,.8,.28,1) both;
+    text-align:center;
+  }
+  .modal-box h3{ font-size:19px; margin-bottom:10px; }
+  .modal-box p{ color:var(--ink-soft); font-size:14.5px; line-height:1.55; margin-bottom:24px; }
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-actions .btn{ flex:1; }
+
+  .resume-banner{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px;
+    background:var(--gold-bg);
+    border:1px solid #f0dfb5;
+    color:#7a5a17;
+    padding:14px 20px;
+    border-radius:var(--radius-md);
+    margin-bottom:22px;
+    font-size:13.5px;
+    flex-wrap:wrap;
+  }
+  .resume-banner strong{ font-weight:700; }
+  .resume-banner .actions{ display:flex; gap:8px; }
+
+  footer.app-footer{
+    text-align:center;
+    color:var(--ink-faint);
+    font-size:12.5px;
+    margin-top:auto;
+    padding-top:40px;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px; left:50%;
+    transform: translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:#fff;
+    padding:12px 22px;
+    border-radius:999px;
+    font-size:13.5px;
+    font-weight:600;
+    box-shadow:var(--shadow-lg);
+    opacity:0;
+    pointer-events:none;
+    transition: all .35s cubic-bezier(.22,.8,.28,1);
+    z-index:200;
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width:520px){
+    .nav-row{ flex-wrap:wrap; }
+    .nav-row .side{ width:100%; justify-content:space-between; }
+    .nav-row .side .btn{ flex:1; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ======================= DATA ======================= */
+const TEST_DATA = {"categories":[{"key":"linear","name":"Chiziqli Tuzilmalar","icon":"📚","desc":"Massiv, Stek, Navbat va Ro'yxatlar","questions":[{"q":"Binar qidiruv algoritmi uchun massiv qanday bo'lishi kerak?","o":["Bir elementli massiv bo'lishi kerak","Faqat sonlardan iborat bo'lishi kerak","Oldindan saralangan massiv bo'lishi kerak","Tasodifiy joylashtirilgan bo'lishi kerak"],"c":2},{"q":"Bir bog'lamli ro'yhatda elementni qanday qo'shish mumkin?","o":["Pointerlarni mos ravishda yangilash orqali","Elementlarni nusxalash orqali","Teskari tartibda almashtirish orqali","Yangi ro'yxat hosil qilish orqali"],"c":0},{"q":"Bir bog'lamli ro'yhatda har bir tugun qanday bog'lanadi?","o":["Oldingi tugunga ko'rsatkich orqali","Keyingi tugunga ko'rsatkich orqali","Tasodifiy tugunga bog'lanish orqali","Bosh tugunga qayta ulanish orqali"],"c":1},{"q":"Bir bog'lamli ro'yhatda oxirgi tugunni topish uchun nima qilish kerak?","o":["Indeks orqali murojaat qilish kerak","Oxiridan qidirishni boshlash kerak","Boshidan ketma-ket yurib chiqish kerak","Tasodifiy tugunni tanlash kerak"],"c":2},{"q":"Chiziqli bog'langan ro'yhat nima?","o":["Grafik ko'rinishdagi ma'lumot tuzilmasi","Pointerlar orqali bog'langan tugunlar tuzilmasi","Fayllarni saqlash uchun mo'ljallangan tuzilma","Massiv elementlari aralash joylashgan tuzilma"],"c":1},{"q":"Chiziqli bog'langan ro'yhat yordamida navbat qanday tashkil qilinadi?","o":["Elementlar massivda saqlanadi","Tugunlar teskari bog'lanadi","Har bir tugun keyingisiga bog'lanib boradi","Xesh funksiyasi orqali bog'lanadi"],"c":2},{"q":"Chiziqli bog'langan ro'yhatda element qidirish qanday amalga oshadi?","o":["Indeks orqali to'g'ridan kiriladi","Massiv yordamida qidiriladi","Tasodifiy tugun tanlab qidiriladi","Tugunlar ketma-ket tekshirib chiqiladi"],"c":3},{"q":"Chiziqli bog'langan ro'yhatda yangi elementni boshiga qo'shish uchun nimani o'zgartirish kerak?","o":["Bosh ko'rsatkich va yangi tugun bog'lanishi","Faqat oxirgi tugun manzili","Ro'yxatning barcha tugunlari","Faqat o'rta tugun manzili"],"c":0},{"q":"Chiziqli bog'langan ro'yhatni yaratishda qaysi operatsiya bajariladi?","o":["Tugunlarni saralash amali","Tugunlar uchun xotira ajratish amali","Tugunlarni nusxalash amali","Grafik ko'rinish hosil qilish"],"c":1},{"q":"Chiziqli konteynerlar qaysilar?","o":["Fayl va katalog tuzilmalari","HTML va CSS obyektlari","Ro'yxat, stek, navbat va dek","Graf va daraxt tuzilmalari"],"c":2},{"q":"Dek (Deque) ma'lumotlar tuzilmasining xususiyati nima?","o":["Elementlarni ikki tomondan boshqarish imkoniyati","Elementlarni faqat boshidan boshqarish usuli","Elementlarni faqat oxiridan boshqarish usuli","Elementlarni markazdan boshqarish imkoniyati"],"c":0},{"q":"Dek tuzilmasida element qo'shishning nechta varianti bor?","o":["Fuqaro boshidan qo'shish varianti","Ikki xil qo'shish varianti mavjud","Faqat oxiridan qo'shish varianti","Uch xil qo'shish varianti mavjud"],"c":1},{"q":"Dekda element qo'shish va o'chirish operatsiyalari qayerdan amalga oshirilishi mumkin?","o":["Faqat bosh qismidan amalga oshiriladi","Faqat oxirgi qismidan amalga oshiriladi","Ikkala tomondan ham amalga oshiriladi","Faqat markaziy qismidan amalga oshiriladi"],"c":2},{"q":"Dinamik massiv qanday ma'lumotlarni saqlashda qulay?","o":["Faqat matn ko'rinishidagi ma'lumotlar","Faqat bitta elementli ma'lumotlar","O'zgarmas hajmdagi ma'lumotlar","O'lchami o'zgaruvchi ma'lumotlar"],"c":3},{"q":"Dinamik massivda bo'sh joy yetarli bo'lmasa nima qilinadi?","o":["Kattaroq xotira ajratilib ma'lumot ko'chiriladi","Mavjud elementlarning bir qismi o'chiriladi","Dastur ishlashi darhol to'xtatiladi","Yangi element qo'shish bekor qilinadi"],"c":0},{"q":"Dinamik massivda elementni qanday qo'shish mumkin?","o":["Elementlar o'chirilib qayta yoziladi","Hajm kengaytirilib yangi element kiritiladi","Faqat massiv boshiga qo'shish mumkin","Faqat massiv oxiriga qo'shish mumkin"],"c":1},{"q":"Dinamik massivning asosiy afzalligi nima?","o":["Faqat sonlarni saqlash imkoniyati","Faqat matnlarni saqlash imkoniyati","Dastur davomida hajmni o'zgartirish imkoniyati","Xotirani doimiy bir xil ishlatish imkoniyati"],"c":2},{"q":"Ford-Bellman algoritmi qanday holatlarda xatolik yuzaga keladi?","o":["Musbat sikllar mavjud bo'lganda","Tugunlar soni ko'p bo'lganda","Faqat yo'nalmagan graflarda","Manfiy sikl mavjud bo'lganda"],"c":3},{"q":"Ford-Bellman algoritmi qanday natija beradi?","o":["Tugunlarni saralab beradi","Grafning yangi nusxasini yaratadi","Daraxt tuzilmasini hosil qiladi","Boshlang'ich tugundan eng qisqa masofalarni topadi"],"c":3},{"q":"Ford-Bellman algoritmi qanday usulga asoslangan?","o":["Qirralarni ketma-ket bo'shashtirish usuliga","Chuqurlik bo'yicha qidirish usuliga","Tugunlarni saralash usuliga","Rekursiv bo'lish usuliga"],"c":0},{"q":"Ford-Bellman algoritmi qaysi holatlarda ishlaydi?","o":["Faqat musbat og'irlikli graflarda","Musbat va manfiy og'irlikli graflarda","Faqat daraxt tuzilmalarida","Faqat yo'nalmagan graflarda"],"c":1},{"q":"Ford-Bellman algoritmida nechta iteratsiya bajariladi?","o":["Tugunlar sonicha iteratsiya","Qirralar sonicha iteratsiya","V−1 marta iteratsiya bajariladi","Faqat bir marta iteratsiya"],"c":2},{"q":"Graf nima?","o":["Tugun va qirralardan tashkil topgan tuzilma","Faqat tugunlardan iborat tuzilma","Faqat qirralardan iborat tuzilma","Ketma-ket joylashgan massiv tuzilmasi"],"c":0},{"q":"Ikki bog'lamli ro'yhat qaysi holatlarda afzal?","o":["Faqat bir tomonga yurish kerak bo'lsa","Ikki yo'nalishda harakat qilish kerak bo'lsa","Faqat massiv bilan ishlash kerak bo'lsa","Faqat bitta element saqlanishi kerak bo'lsa"],"c":1},{"q":"Ikki bog'lamli ro'yhatda elementni o'chirishda nimaga e'tibor beriladi?","o":["Tugun rangiga e'tibor beriladi","Ro'yxat uzunligiga e'tibor beriladi","Oldingi va keyingi bog'lanishlar yangilanadi","Faqat tugun qiymati o'zgartiriladi"],"c":2},{"q":"Ikki bog'lamli ro'yhatda har bir tugun nechta pointerga ega?","o":["Bitta pointerga ega bo'ladi","Uchta pointerga ega bo'ladi","To'rtta pointerga ega bo'ladi","Ikkita pointerga ega bo'ladi"],"c":3},{"q":"Ikki bog'lamli ro'yhatda yangi elementni qo'shish qiyinligi nimada?","o":["Ikki tomondagi bog'lanishlarni moslash kerak","Tugunlarni saralash talab qilinadi","Ro'yxatni qayta yaratish talab qilinadi","Barcha elementlarni nusxalash talab qilinadi"],"c":0},{"q":"Navbat va stek orasidagi asosiy farq nima?","o":["Navbat FIFO, stek esa LIFO tamoyiliga ega","Navbat LIFO, stek esa FIFO tamoyiliga ega","Ikkalasi ham bir xil tamoyilda ishlaydi","Ikkalasi faqat graf uchun ishlatiladi"],"c":0},{"q":"Stek va navbatni qaysi sohada ko'p qo'llaniladi?","o":["Faqat grafik dizayn dasturlarida","Algoritmlar va operatsion tizimlarda","Faqat ma'lumotlarni siqish tizimlarida","Faqat apparat qurilmalarini boshqarishda"],"c":1},{"q":"Stekni massiv yordamida tasvirlashda asosiy operatsiya nima?","o":["Faqat indekslarni saralash operatsiyasi","Top ko'rsatkichini boshqarish operatsiyasi","Faqat xotirani kengaytirish operatsiyasi","Tugunlarni bog'lash operatsiyasi"],"c":1}]},{"key":"sorting_searching","name":"Qidiruv va Saralash","icon":"🔍","desc":"Qidiruv va saralash algoritmlari","questions":[{"q":"Binar qidiruv daraxtida element qo'shish qanday amalga oshiriladi?","o":["Mos joy aniqlanib yangi tugun qo'shiladi","Har doim ildiz qismiga qo'shiladi","Faqat barg tugunga qo'shiladi","Nol qiymat ustiga joylashtiriladi"],"c":0},{"q":"Binar qidiruv daraxtida elementni qidirishning eng yaxshi vaqt murakkabligi qanday?","o":["O(n) murakkablikka ega","O(log n) murakkablikka ega","O(n log n) murakkablikka ega","O(1) murakkablikka ega"],"c":1},{"q":"Binar qidiruv daraxtining eng yomon holatdagi murakkabligi qanday?","o":["O(log n) murakkablikka ega","O(1) murakkablikka ega","O(n) murakkablikka ega","O(n log n) murakkablikka ega"],"c":2},{"q":"Binar qidiruv natijasi topilsa nima qaytaradi?","o":["Null qiymat qaytariladi","Elementning matni qaytariladi","Butun massiv qaytariladi","Elementning indeksi qaytariladi"],"c":3},{"q":"Binar qidiruv qanday ishlaydi?","o":["Har bir element navbat bilan tekshiriladi","Massivni ikkiga bo'lib qidiradi","Oxirgi elementdan qidirishni boshlaydi","Eng katta qiymatni avval tekshiradi"],"c":1},{"q":"Binar qidiruv uchun qanday shart kerak?","o":["Massiv oldindan tartiblangan bo'lishi kerak","Elementlar faqat sonlardan iborat bo'lishi kerak","Barcha qiymatlar takrorlanmas bo'lishi kerak","Massiv teskari tartibda joylashishi kerak"],"c":0},{"q":"Binar qidiruvda element topilmasa nima bo'ladi?","o":["Qidiruv boshidan qayta boshlanadi","Topilmadi natijasi qaytariladi","Element avtomatik qo'shib qo'yiladi","Maxsus xatolik kodi hosil qilinadi"],"c":1},{"q":"Binar qidiruvning eng yaxshi holatdagi murakkabligi qanday?","o":["O(n) murakkablikka ega","O(n²) murakkablikka ega","O(1) murakkablikka ega","O(n!) murakkablikka ega"],"c":2},{"q":"Bubble Sort algoritmi qanday ishlaydi?","o":["Indekslarni almashish orqali ishlaydi","Elementlarni tasodifiy joylashtiradi","Rekursiv qidiruv asosida ishlaydi","Qo'shni elementlarni taqqoslab almashtiradi"],"c":3},{"q":"Bubble Sort algoritmining yomon holatdagi murakkabligi qanday?","o":["O(n²) murakkablikka ega","O(log n) murakkablikka ega","O(n log n) murakkablikka ega","O(1) murakkablikka ega"],"c":0},{"q":"Chiziqli qidiruv qanday ishlaydi?","o":["Oxirgi elementdan boshlanadi","Faqat juft indekslarni tekshiradi","Massivni ikkiga bo'lib tekshiradi","Elementlarni ketma-ket tekshiradi"],"c":3},{"q":"Chiziqli qidiruvda birinchi topilgan element bilan nima qilinadi?","o":["Qidiruv shu joyda yakunlanadi","Keyingi elementlar ham tekshiriladi","Massiv qayta saralanadi","Yangi element qo'shib qo'yiladi"],"c":0},{"q":"Chiziqli qidiruvda element mavjud bo'lmasa nima bo'ladi?","o":["Massiv avtomatik saralanadi","Barcha elementlar tekshirilib natija qaytariladi","Xotira tozalanib yuboriladi","Tasodifiy qiymat tanlab olinadi"],"c":1},{"q":"Chiziqli qidiruvning yomon holatdagi murakkabligi qanday?","o":["O(log n) murakkablikka ega","O(1) murakkablikka ega","O(n) murakkablikka ega","O(n log n) murakkablikka ega"],"c":2},{"q":"Daraxtlarda qaysi operatsiya tezkor qidiruvni ta'minlaydi?","o":["Massiv asosidagi qidiruv usuli","Oddiy ro'yxatdagi qidiruv usuli","Graf asosidagi qidiruv usuli","Binar qidiruv daraxti yordamidagi qidiruv"],"c":3},{"q":"Grafdagi tugunlar sonini qanday belgilaymiz?","o":["V belgisi bilan ifodalanadi","E belgisi bilan ifodalanadi","N² belgisi bilan ifodalanadi","W belgisi bilan ifodalanadi"],"c":0},{"q":"Grafning yo'nalgan yoki yo'nalmaganligini qaysi tasvir yordamida aniqlash mumkin?","o":["Yo'llar uzunligi jadvali orqali","Qirralar soni jadvali orqali","Qo'shnilik matritsasi yoki ro'yxati orqali","Tugun darajalari jadvali orqali"],"c":2},{"q":"Heap Sort algoritmi qanday tuzilma asosida ishlaydi?","o":["AVL daraxt tuzilmasi asosida","Heap daraxt tuzilmasi asosida","Qo'shnilik matritsasi asosida","Xesh jadval tuzilmasi asosida"],"c":1},{"q":"Heapda elementlarni saralash uchun qaysi algoritm ishlatiladi?","o":["Quick Sort algoritmi ishlatiladi","Merge Sort algoritmi ishlatiladi","Heap Sort algoritmi ishlatiladi","Bubble Sort algoritmi ishlatiladi"],"c":2},{"q":"Insertion Sort algoritmining yondashuvu qanday?","o":["Elementlarni tasodifiy joylashtirish usuli","Elementlarni mos joyiga ketma-ket kiritish usuli","Tugunlarni chuqurlik bo'yicha qidirish usuli","Massivni ikkiga bo'lib saralash usuli"],"c":1},{"q":"Massiv qanday tuzilma hisoblanadi?","o":["Faqat dinamik tuzilma hisoblanadi","Faqat bog'langan tugunlardan iborat tuzilma","Tasodifiy joylashgan elementlar tuzilmasi","Elementlari ketma-ket joylashgan tuzilma"],"c":3},{"q":"Merge Sort algoritmining yondashuvu nima?","o":["Elementlarni qo'shnisi bilan almashtirish usuli","Bo'lib tashlash va birlashtirish usuli","Tasodifiy tanlash asosidagi usul","Tugunlarni qatlamlab ko'rish usuli"],"c":1},{"q":"Munosabatlar matrisasida 0 va 1 nimani anglatadi?","o":["Tugun va qirra sonlarini bildiradi","Minimal va maksimal qiymatlarni bildiradi","Yo'nalish va og'irlikni bildiradi","Munosabat mavjudligi yoki yo'qligini bildiradi"],"c":3},{"q":"Munosabatlar matrisasi nima?","o":["Munosabatlarni jadval ko'rinishida ifodalash usuli","Tugunlarni ro'yxat ko'rinishida saqlash usuli","Qirralarni saralash uchun ishlatiladigan usul","Daraxt balandligini aniqlash uchun usul"],"c":0},{"q":"Navbat (Queue) nima?","o":["Elementlari tasodifiy olinadigan tuzilma","Oxirgi kirgan birinchi chiqadigan tuzilma","Faqat qo'shish uchun mo'ljallangan tuzilma","Birinchi kirgan birinchi chiqadigan tuzilma"],"c":3},{"q":"Navbat va ustivor navbat orasidagi farq nima?","o":["Faqat nomlanishida farq mavjud","Ustivor navbatda elementlar ustuvorlik bilan olinadi","Navbatda ustuvorlik qiymati saqlanadi","Ikkalasi faqat massivda ishlaydi"],"c":1},{"q":"Navbatda element qo'shish operatsiyasi qanday ataladi?","o":["Push amali deb ataladi","Insert amali deb ataladi","Enqueue amali deb ataladi","Append amali deb ataladi"],"c":2},{"q":"Navbatdan element chiqarish operatsiyasi qanday ataladi?","o":["Remove amali deb ataladi","Delete amali deb ataladi","Extract amali deb ataladi","Dequeue amali deb ataladi"],"c":3},{"q":"Qidiruv algoritmining asosiy maqsadi nima?","o":["Ma'lumotlarni saralash vazifasini bajarish","Tugunlarni bog'lash vazifasini bajarish","Kerakli elementni topish vazifasini bajarish","Ma'lumotlarni siqish vazifasini bajarish"],"c":2},{"q":"Qidiruv algoritmlari qaysi sohalarda qo'llaniladi?","o":["Faqat grafik muharrirlarda qo'llaniladi","Faqat tarmoq qurilmalarida qo'llaniladi","Faqat ma'lumotlar bazasida qo'llaniladi","Axborot izlash va ma'lumot qayta ishlashda qo'llaniladi"],"c":3}]},{"key":"trees","name":"Daraxtlar va Heap","icon":"🌳","desc":"Daraxt tuzilmalari va Heap","questions":[{"q":"AVL daraxt nima?","o":["Muvozanatlangan ikkilik qidiruv daraxti","Tugunlari ketma-ket joylashgan daraxt","Grafga asoslangan qidiruv tuzilmasi","Barglari ustun bo'lgan daraxt modeli"],"c":0},{"q":"Binar qidiruv daraxtida (BST) chap bola qanday qiymatga ega bo'ladi?","o":["Ildiz bilan teng qiymatga ega","Tasodifiy qiymatga ega bo'ladi","Ildizdan katta qiymatga ega","Ildizdan kichik qiymatga ega bo'ladi"],"c":3},{"q":"Binarny daraxt nima?","o":["Tugunlari uchta bolaga ega daraxt","Faqat bitta bolaga ega tuzilma","Massiv asosida tashkil etilgan tuzilma","Har tugunda ko'pi bilan ikkita bola mavjud"],"c":3},{"q":"Daraxt (Tree) ma'lumotlar tuzilmasi nima?","o":["Massiv ko'rinishidagi tuzilma","Graf elementlari yig'indisi","Jadval ko'rinishidagi model","Tugunlar orasidagi ierarxik tuzilma"],"c":3},{"q":"Daraxt ko'ruvi (Traversal) nima?","o":["Tugunlarni ma'lum tartibda ko'rish jarayoni","Tugunlarni qiymati bo'yicha saralash usuli","Tugunlar orasidagi masofani aniqlash usuli","Tugunlarni guruhlarga ajratish jarayoni"],"c":0},{"q":"Daraxtda barg (leaf) tugun nima?","o":["Ota tugun vazifasini bajaruvchi tugun","Farzand tugunlari mavjud bo'lmagan tugun","Daraxt markazida joylashgan tugun","Ikki bog'lanishga ega bo'lgan tugun"],"c":1},{"q":"Daraxtda chuqurlikni qanday hisoblash mumkin?","o":["Tugunlar sonini hisoblash orqali","Barg tugunlarni sanash orqali","Ildizdan eng uzoq barggacha bo'lgan masofa","Har bir qatlamni alohida hisoblash orqali"],"c":2},{"q":"Daraxtda har bir tugunning darajasi nimani anglatadi?","o":["Tugun its joylashish tartibini","Tugun its chuqurlik qiymatini","Tugun its umumiy balandligini","Tugunga tegishli bolalar sonini"],"c":3},{"q":"Daraxtda ildiz (root) tugun nima?","o":["Daraxtning eng yuqori tuguni","Daraxtdagi eng quyi tugun","Barglar bilan bog'langan tugun","Eng ko'p bolaga ega tugun"],"c":0},{"q":"Daraxtda otaning darajasi nimani bildiradi?","o":["Tugun joylashgan qatlam sonini","Nechta farzand tugunga egaligini","Tugunning ildizgacha masofasini","Daraxtdagi umumiy bog'lanish sonini"],"c":1},{"q":"Daraxtda sikl (aylana) paydo bo'lsa, u nima bo'ladi?","o":["Tugunlar soni ortib ketadi","Daraxtning balandligi kamayadi","Tuzilma graf ko'rinishiga o'tadi","Daraxt ikkiga ajralib ketadi"],"c":2},{"q":"Daraxtni chiziqli tarzda qanday ko'rish mumkin?","o":["Traversal usuli yordamida ko'rish","Matritsa ko'rinishida tasvirlash","Tugunlarni saralash orqali ko'rish","Grafik shaklda chiqarish orqali"],"c":0},{"q":"Daraxtning chuqurligi nima?","o":["Daraxtdagi tugunlar sonining ko'rsatkichi","Daraxtning umumiy balandlik qiymati","Tugunlar orasidagi eng katta masofa","Ildizdan eng chuqur barggacha bo'lgan masofa"],"c":3},{"q":"Graf va daraxt orasidagi asosiy farq nima?","o":["Daraxtda qirralar bo'lmaydi","Grafda sikl bo'lishi mumkin, daraxtda esa yo'q","Grafda tugunlar bo'lmaydi","Daraxtda ildiz tugun bo'lmaydi"],"c":1},{"q":"Heap daraxti nima?","o":["Faqat barglardan tashkil topgan daraxt","Faqat ikkita tugundan iborat daraxt","Tugunlari tasodifiy joylashgan daraxt","Maxsus tartib xossasiga ega to'liq daraxt"],"c":3},{"q":"Heap daraxti qanday ko'rinishda tashkil etiladi?","o":["To'liq binar daraxt ko'rinishida","Chiziqli ro'yxat ko'rinishida","Graf ko'rinishidagi tuzilma sifatida","Yo'nalgan siklli tuzilma sifatida"],"c":0},{"q":"Heapda maksimal qiymat qaerda joylashgan bo'ladi?","o":["Barg tugunlarning birida joylashadi","Tasodifiy tugunda joylashadi","Oxirgi tugunda joylashadi","Ildiz tugunda joylashgan bo'ladi"],"c":3},{"q":"Heapda maksimal qiymatni olish qanday amalga oshiriladi?","o":["Ildiz tugun qiymatini ajratib olish orqali","Oxirgi tugunni olib tashlash orqali","Barg tugunlarni tekshirish orqali","Tasodifiy tugunni tanlash orqali"],"c":0},{"q":"Heapda minimal qiymat qaerda joylashgan bo'ladi?","o":["Ildiz tugunda (Min-heap holatida)","Oxirgi tugunda joylashgan bo'ladi","Markaziy tugunda joylashgan bo'ladi","Har qanday tugunda joylashishi mumkin"],"c":0},{"q":"Heapda o'chirish (delete) amali qaysi tugunni o'chiradi odatda?","o":["Faqat oxirgi barg tugunni","Faqat o'rta tugunni","Ildiz tugunni o'chirib qayta tiklaydi","Tasodifiy tugunni o'chirib yuboradi"],"c":2},{"q":"Heapda o'chirishdan keyin heap xususiyatini tiklash uchun qanday amal bajariladi?","o":["Tugunlarni saralash amali bajariladi","Matritsani qayta qurish amali bajariladi","Grafni qayta yaratish amali bajariladi","Heapify amali bajariladi"],"c":3},{"q":"Heapify algoritmi nima uchun ishlatiladi?","o":["Heap xususiyatini tiklash uchun ishlatiladi","Tugunlarni grafik ko'rinishda chiqaradi","Daraxt balandligini hisoblab beradi","Tugunlar soni aniqlab beradi"],"c":0},{"q":"Max-heap nima?","o":["Har bir ota tuguni bolalaridan katta heap","Har bir barg tuguni ildizdan katta heap","Tugunlari tartibsiz joylashgan heap","Faqat minimal qiymatlar saqlanuvchi heap"],"c":0},{"q":"Min-heap nima?","o":["Har bir tugun bir xil qiymatli heap","Ildiz qiymati tasodifiy tanlangan heap","Har bir ota tuguni bolalaridan kichik heap","Faqat barg tugunlardan tashkil topgan heap"],"c":2},{"q":"Muvozanatlangan binar daraxtlar qaysi algoritmlar samaradorligini oshiradi?","o":["Faqat saralash algoritmlarini yaxshilaydi","Faqat grafik algoritmlarini yaxshilaydi","Qidiruv va qo'shish amallarini tezlashtiradi","Faqat siqish algoritmlarini yaxshilaydi"],"c":2},{"q":"Qidiruv algoritmlarini optimallashtirishning usuli qanday?","o":["Mos ma'lumot tuzilmasidan foydalanish usuli","Har safar yangi massiv yaratish usuli","Barcha elementlarni nusxalash usuli","Ma'lumotlarni tasodifiy almashtirish usuli"],"c":0},{"q":"Qidiruv algoritmlarining samaradorligi nimaga bog'liq?","o":["Faqat kompyuter rangiga bog'liq","Algoritm va ma'lumot tuzilmasiga bog'liq","Faqat monitor hajmiga bog'liq","Faqat dasturlash tiliga bog'liq"],"c":1},{"q":"Qo'shma matrisa nimani ifodalaydi?","o":["Tugunlarni saralangan ro'yxatini ifodalaydi","Qirralarning og'irlik jadvalini ifodalaydi","Tugunlar orasidagi bog'lanishlarni ifodalaydi","Daraxt balandligi qiymatini ifodalaydi"],"c":2},{"q":"Qo'shma matrisa qaysi holatda samaraliroq?","o":["Tugunlar soni juda kam bo'lganda","Graf umuman bog'lanmagan bo'lganda","Faqat daraxtlar bilan ishlaganda","Qirralar soni ko'p bo'lgan graflarda"],"c":3},{"q":"To'liq binarny daraxtda nechta bola bor?","o":["Har tugunda uchta bola bo'ladi","Har tugunda bitta bola bo'ladi","Har tugunda to'rtta bola bo'ladi","Har tugunda ko'pi bilan ikkita bola bo'ladi"],"c":3}]},{"key":"graphs","name":"Graf Algoritmlari","icon":"🕸️","desc":"BFS, DFS, Deykstra va boshqalar","questions":[{"q":"BFS algoritmi nima vazifani bajaradi?","o":["Graf tugunlarini saralash usuli","Grafda eniga qarab qidiruv bajaradi","Bog'lanish og'irligini hisoblaydi","Elementlarni ketma-ket joylashtiradi"],"c":1},{"q":"BFS algoritmi qaysi sohalarda qo'llaniladi?","o":["Fayllarni indekslash tizimlarida","Matnlarni kodlash tizimlarida","Tarmoq qidiruvi va qisqa yo'l topishda","Grafik obyektlarni yaratish jarayonida"],"c":2},{"q":"BFS algoritmi uchun boshlang'ich tugun qanday tanlanadi?","o":["Har doim ildiz tugun tanlanadi","Oxirgi tugun asos qilib olinadi","Tasodifiy tugun tanlab olinadi","Masala yoki foydalanuvchi tomonidan belgilanadi"],"c":3},{"q":"BFS algoritmida boshlang'ich tugundan keyin qaysi tugunlar tashrif buyuriladi?","o":["Avvalo barcha qo'shni tugunlar ko'riladi","Dastlab eng uzoq tugunlar tekshiriladi","Faqat ota tugunlar ko'rib chiqiladi","Tasodifiy tugunlar navbat bilan olinadi"],"c":0},{"q":"BFS algoritmida qaysi ma'lumot tuzilmasidan ko'proq foydalaniladi?","o":["Bog'langan ro'yxat tuzilmasi","Navbat (queue) ma'lumot tuzilmasi","Stek (stack) ma'lumot tuzilmasi","Statik massiv ma'lumot tuzilmasi"],"c":1},{"q":"BFS qaysi holatlarda samaraliroq ishlaydi?","o":["Graf chuqurligini aniqlashda","Daraxt balandligini hisoblashda","Eng uzoq yo'lni qidirishda","Eng qisqa yo'lni topish masalalarida"],"c":3},{"q":"BFS va DFS algoritmlarining asosiy farqi nimada?","o":["BFS qatlamma-qatlam, DFS chuqurlashib qidiradi","Ikkalasi faqat rekursiya bilan ishlaydi","Ikkalasi bir xil natija beradi","DFS faqat massivlarda ishlaydi"],"c":0},{"q":"BFS va DFS algoritmlarining murakkabligi qanday?","o":["O(V²) ko'rinishidagi murakkablik","O(V + E) ko'rinishidagi murakkablik","O(E²) ko'rinishidagi murakkablik","O(1) ko'rinishidagi murakkablik"],"c":1},{"q":"Deykstra algoritmi qanday graflar uchun mo'ljallangan?","o":["Faqat daraxt ko'rinishidagi graflar uchun","Faqat manfiy og'irlikli graflar uchun","Yo'nalishsiz barcha graflar uchun","Musbat og'irlikli graflar bilan ishlash uchun"],"c":3},{"q":"Deykstra algoritmi qanday usul asosida ishlaydi?","o":["Masofalarni bosqichma-bosqich yangilash usuli","Tugunlarni tasodifiy tanlash usuli","Faqat rekursiv qidiruv asosidagi usul","Chuqurlik bo'yicha qidirish usuli"],"c":0},{"q":"Deykstra algoritmi qanday vaziyatda noto'g'ri natija beradi?","o":["Tugunlar soni juda ko'p bo'lganda","Grafda manfiy og'irlik mavjud bo'lganda","Graf yo'nalgan ko'rinishda bo'lganda","Graf siklsiz holatda bo'lganda"],"c":1},{"q":"Deykstra algoritmining murakkabligi qanday?","o":["O(V) murakkablikka ega","O(E²) murakkablikka ega","O((V+E) log V) murakkablikka ega","O(1) murakkablikka ega"],"c":2},{"q":"DFS algoritmi nima vazifani bajaradi?","o":["Tugunlarni saralash vazifasini bajaradi","Elementlarni o'chirish vazifasini bajaradi","Grafni qatlamlar bo'yicha tekshiradi","Grafda chuqurlik bo'yicha qidiruv bajaradi"],"c":3},{"q":"DFS algoritmi qaysi ma'lumot tuzilmasi yordamida amalga oshiriladi?","o":["Stek yoki rekursiv chaqiriqlar yordamida","Navbat tuzilmasi yordamida ishlaydi","Faqat massiv tuzilmasi yordamida ishlaydi","Xesh jadval asosida amalga oshiriladi"],"c":0},{"q":"DFS algoritmi qaysi muammo uchun yaxshi yechim?","o":["Eng qisqa masofani aniqlash muammosi","Tsikllarni aniqlash va yo'l topish masalasi","Ma'lumotlarni saralash masalasi","Massivlarni birlashtirish masalasi"],"c":1},{"q":"DFS algoritmi uchun boshlang'ich tugun qanday tanlanadi?","o":["Faqat oxirgi tugun tanlanadi","Har doim birinchi tugun tanlanadi","Masala yoki foydalanuvchi tomonidan belgilanadi","Tasodifiy tugunlar orasidan olinadi"],"c":2},{"q":"DFS algoritmida boshlang'ich tugundan keyin qaysi tugunlar tashrif buyuriladi?","o":["Faqat qo'shni tugunlar ko'riladi","Faqat ota tugunlar tekshiriladi","Tasodifiy tugunlar tanlab olinadi","Eng chuqur qismga qadar ketma-ket yuriladi"],"c":3},{"q":"DFS algoritmida qaysi ma'lumot tuzilmasidan ko'proq foydalaniladi?","o":["Stek yoki rekursiya mexanizmi ishlatiladi","Navbat tuzilmasi asosida ishlaydi","Xesh jadval yordamida ishlaydi","Ikki bog'lamli ro'yxatdan foydalanadi"],"c":0},{"q":"Eng qisqa yo'lni aniqlash algoritmlaridan qaysi biri barcha tugunlar orasidagi masofani aniqlaydi?","o":["Deykstra algoritmi yordamida","BFS algoritmi yordamida","Ford-Bellman algoritmi yordamida","Floyd--Warshall algoritmi yordamida"],"c":3},{"q":"Eng qisqa yo'lni aniqlashda Deykstra algoritmida boshlang'ich tugun qanday tanlanadi?","o":["Foydalanuvchi tomonidan tanlab beriladi","Har doim nolchi tugun tanlanadi","Faqat oxirgi tugun tanlab olinadi","Tasodifiy tugun tanlash amalga oshiriladi"],"c":0},{"q":"Floyd-Warshall algoritmi murakkabligi qanday?","o":["O(n³) murakkablikka ega","O(log n) murakkablikka ega","O(n) murakkablikka ega","O(n²) murakkablikka ega"],"c":0},{"q":"Floyd-Warshall algoritmi nima vazifani bajaradi?","o":["Eng katta og'irlikni aniqlaydi","Barcha tugunlar orasidagi masofani topadi","Faqat bitta yo'lni aniqlaydi","Tugunlarni saralab beradi"],"c":1},{"q":"Floyd-Warshall algoritmi qanday natija beradi?","o":["Tugunlar ro'yxatini hosil qiladi","Grafik tasvirni hosil qiladi","Masofalar matritsasini hosil qiladi","Yangi graf yaratib beradi"],"c":2},{"q":"Floyd-Warshall algoritmi qanday printsip asosida ishlaydi?","o":["Rekursiv qidiruv printsipi asosida","Chuqurlik bo'yicha qidiruv asosida","Navbat asosidagi qidiruv asosida","Dinamik dasturlash printsipi asosida"],"c":3},{"q":"Floyd-Warshall algoritmi qaysi turdagi graflar uchun qo'llaniladi?","o":["Og'irlikli graflar bilan ishlash uchun","Faqat daraxtlar bilan ishlash uchun","Faqat siklsiz graflar uchun","Faqat yo'nalmagan graflar uchun"],"c":0},{"q":"Floyd-Warshall algoritmida asosiy sikl nechta marta ishlaydi?","o":["Bir marta bajariladi","n marta takrorlanadi","Ikki marta takrorlanadi","Tugunlar soniga bog'liq emas"],"c":1},{"q":"Ford-Bellman algoritmi qanday holatda samaraliroq?","o":["Faqat musbat og'irliklarda","Faqat daraxt ko'rinishida","Manfiy og'irliklar mavjud bo'lganda","Faqat to'liq graflar uchun"],"c":2},{"q":"Grafda BFS algoritmi nima vazifani bajaradi?","o":["Tugunlarni saralash vazifasini bajaradi","Tugunlarni o'chirish vazifasini bajaradi","Grafni eniga qarab qidirishni bajaradi","Qirralarni og'irligi bo'yicha saralaydi"],"c":2},{"q":"Grafda DFS algoritmi nima vazifani bajaradi?","o":["Tugunlarni qatlamlarga ajratadi","Tugunlarni qiymatiga qarab saralaydi","Qisqa yo'llarni hisoblaydi","Grafni chuqurlik bo'yicha qidiradi"],"c":3},{"q":"Graflarda eng qisqa yo'lni aniqlash vazifasi nima?","o":["Tugunlar sonini hisoblash vazifasi","Ikki tugun orasidagi minimal masofani topish","Grafning balandligini aniqlash vazifasi","Qirralarni saralash vazifasi"],"c":1}]},{"key":"recursion_complexity","name":"Rekursiya va Murakkablik","icon":"🔁","desc":"Rekursiya va algoritm murakkabligi","questions":[{"q":"Algoritm tahlilining asosiy maqsadi nima?","o":["Dastur interfeysini baholash jarayoni","Kod yozish uslubini aniqlash usuli","Algoritm samaradorligini baholash usuli","Dastur dizaynini tekshirish jarayoni"],"c":2},{"q":"Asimptotik tahlilda O(n) nimani bildiradi?","o":["Grafik obyektlarga bog'liq ishlash","O'zgarmas vaqt talab qiluvchi usul","Foydalanilmaydigan hisoblash usuli","Kirish hajmiga mutanosib ishlash vaqti"],"c":3},{"q":"Faktorialni rekursiv hisoblashda qanday ifoda ishlatiladi?","o":["n + factorial(n−1) ifodasi","n − 1 × factorial(n) ifodasi","n × factorial(n−1) ifodasi","n ÷ factorial(n+1) ifodasi"],"c":2},{"q":"Fibonachchi sonlarini hisoblashda rekursiya qanday ishlatiladi?","o":["n × F(n−1) formulasi orqali","Faqat bitta oldingi qiymat olinadi","Faqat juft hadlar hisoblanadi","F(n−1) va F(n−2) qiymatlari orqali"],"c":3},{"q":"Ford-Bellman algoritmining murakkabligi qanday?","o":["O(V) murakkablikka ega","O(log V) murakkablikka ega","O(V²) murakkablikka ega","O(VE) murakkablikka ega"],"c":3},{"q":"Murakkablik darajasi O(1) bo'lgan operatsiya qanday?","o":["Kirish hajmiga bog'liq operatsiya","Doimiy vaqt talab qiluvchi operatsiya","Kvadratik vaqt talab qiluvchi operatsiya","Logarifmik vaqt talab qiluvchi operatsiya"],"c":1},{"q":"Qo'shma matrisada simmetriya nimani anglatadi?","o":["Matritsaning asosiy diagonalga nisbatan tengligini","Qatorlar sonining ustunlar sonidan ko'pligini","Tugunlar sonining qirralardan ko'pligini","Barcha elementlarning bir xil qiymatdaligini"],"c":0},{"q":"Qo'shma matrisaning elementlari nimani ko'rsatadi?","o":["Tugunlarning tartib raqamini ko'rsatadi","Tugunlar orasidagi bog'lanish mavjudligini ko'rsatadi","Grafning umumiy balandligini ko'rsatadi","Tugunlarning chuqurlik darajasini ko'rsatadi"],"c":1},{"q":"Qo'shma matrisaning o'lchami qanday bo'ladi?","o":["Tugunlar soni va qirralar soniga teng","Fuqaro qirralar soniga bog'liq bo'ladi","n × n ko'rinishidagi kvadrat matritsa bo'ladi","Graf balandligiga bog'liq bo'ladi"],"c":2},{"q":"Qo'shnilik ro'yxati nimani ifodalaydi?","o":["Tugunlarning saralangan ketma-ketligini ifodalaydi","Qirralarning og'irlik qiymatlarini ifodalaydi","Grafning umumiy o'lchamini ifodalaydi","Har bir tugun uchun qo'shni tugunlar ro'yxatini ifodalaydi"],"c":3},{"q":"Qo'shnilik ro'yxati qaysi holatda samaraliroq?","o":["Qirralar soni kam bo'lgan graflarda","Qirralar soni juda ko'p bo'lgan graflarda","Faqat to'liq graflar mavjud bo'lganda","Tugunlar soni qirralardan kam bo'lganda"],"c":0},{"q":"Qo'shnilik ro'yxatida tugunlar qanday tartibda berilgan?","o":["Faqat alifbo tartibida beriladi","Har tugun bilan bog'langan qo'shnilar ko'rsatiladi","Faqat og'irlik qiymatiga ko'ra beriladi","Tasodifiy tartibda joylashtiriladi"],"c":1},{"q":"Queue (navbat) qanday asosiy prinsipga ega?","o":["Faqat ustuvorlik bo'yicha ishlash prinsipiga ega","Oxirgi kirgan birinchi chiqish prinsipiga ega","Birinchi kirgan birinchi chiqish prinsipiga ega","Tasodifiy tanlash prinsipiga ega"],"c":2},{"q":"Quick Sort algoritmining eng yomon holatdagi murakkabligi qanday?","o":["O(log n) murakkablikka ega","O(n) murakkablikka ega","O(n log n) murakkablikka ega","O(n²) murakkablikka ega"],"c":3},{"q":"Quick Sort qanday tamoyil asosida ishlaydi?","o":["Bo'lib tashla va hukmronlik qil tamoyili asosida","Ketma-ket qidiruv tamoyili asosida","Chuqurlik bo'yicha qidiruv tamoyili asosida","Ustuvorlik bo'yicha saralash tamoyili asosida"],"c":0},{"q":"Saralash algoritmini tanlashda eng muhim omil nima?","o":["Kompyuter markasi va modeli","Dasturlash tilining versiyasi","Ma'lumot hajmi va masala talablari","Monitor o'lchami va turi"],"c":2},{"q":"Saralash algoritmining asosiy vazifasi nima?","o":["Ma'lumotlarni qidirish vazifasini bajarish","Tugunlarni bog'lash vazifasini bajarish","Ma'lumotlarni siqish vazifasini bajarish","Elementlarni ma'lum tartibga keltirish"],"c":3},{"q":"Saralash algoritmlari qaysi sohalarda qo'llaniladi?","o":["Ma'lumotlarni tartiblash va izlash tizimlarida","Faqat grafik muharrirlarida ishlatiladi","Faqat tarmoq qurilmalarida qo'llaniladi","Faqat operatsion tizimlarda ishlatiladi"],"c":0},{"q":"Saralash algoritmlarida \\\"stabil\\\" degani nimani anglatadi?","o":["Elementlarni teskari tartiblash xususiyati","Teng qiymatli elementlar tartibi saqlanishi","Elementlarni tezroq qidirish imkoniyati","Saralashsiz natija qaytarish imkoniyati"],"c":1},{"q":"Selection Sort algoritmida nima amalga oshiriladi?","o":["Har safar qo'shni elementlar almashtiriladi","Massiv ikkiga bo'linib saralanadi","Eng mos element tanlanib joyiga qo'yiladi","Tasodifiy elementlar qayta joylashtiriladi"],"c":2},{"q":"Statik massiv qanday xotira taqsimotini talab qiladi?","o":["Dinamik ravishda kengayuvchi xotirani","Tasodifiy hajmdagi xotirani","O'zgaruvchan hajmdagi xotirani","Oldindan ajratilgan uzluksiz xotirani"],"c":3},{"q":"Statik massivga yangi element qo'shish mumkinmi?","o":["Faqat bo'sh joy mavjud bo'lsa qo'shish mumkin","Har doim cheksiz qo'shish mumkin","Faqat oxiridan o'chirish mumkin","Umuman hech qachon qo'shib bo'lmaydi"],"c":0},{"q":"Statik massivning asosiy xususiyati nima?","o":["Hajmi dastur davomida o'zgaradi","Hajmi oldindan belgilangan bo'ladi","Elementlari bog'lanishlar bilan saqlanadi","Faqat matnli ma'lumot saqlaydi"],"c":1},{"q":"Statik va dinamik massiv orasidagi asosiy farq nima?","o":["Faqat element turi bilan farqlanadi","Faqat qidiruv usuli bilan farqlanadi","Hajmning o'zgarish imkoniyati bilan farqlanadi","Faqat saralash tezligi bilan farqlanadi"],"c":2},{"q":"Stek (Stack) qanday printsipda ishlaydi?","o":["FIFO tamoyili asosida ishlaydi","Ustuvorlik tamoyili asosida ishlaydi","Tasodifiy tanlash tamoyili asosida ishlaydi","LIFO tamoyili asosida ishlaydi"],"c":3},{"q":"Stek qanday ishlaydi?","o":["Oxirgi qo'shilgan element birinchi olinadi","Birinchi qo'shilgan element birinchi olinadi","Elementlar tasodifiy tartibda olinadi","Elementlar ustuvorlik asosida olinadi"],"c":0},{"q":"Stekda eng oxirgi qo'shilgan elementni olish uchun qanday operatsiya ishlatiladi?","o":["Peek operatsiyasi ishlatiladi","Push operatsiyasi ishlatiladi","Pop operatsiyasi ishlatiladi","Enqueue operatsiyasi ishlatiladi"],"c":2},{"q":"Stekda yangi elementni qo'shish operatsiyasi nima deb ataladi?","o":["Insert operatsiyasi deb ataladi","Append operatsiyasi deb ataladi","Add operatsiyasi deb ataladi","Push operatsiyasi deb ataladi"],"c":3},{"q":"Stekdan elementni chiqarish operatsiyasi nima deb ataladi?","o":["Pop operatsiyasi deb ataladi","Push operatsiyasi deb ataladi","Peek operatsiyasi deb ataladi","Search operatsiyasi deb ataladi"],"c":0},{"q":"Ustivor navbatda element qo'shish operatsiyasi qanday nomlanadi?","o":["Insert yoki enqueue operatsiyasi deyiladi","Pop operatsiyasi deyiladi","Heapify operatsiyasi deyiladi","Traversal operatsiyasi deyiladi"],"c":0}]},{"key":"hashing_adt","name":"Xesh va Abstrakt Tuzilmalar","icon":"🗂️","desc":"Xesh, Lug'at, Iterator, ADT","questions":[{"q":"Abstrakt ma'lumotlar tuzilmasi nimani anglatadi?","o":["Ichki tuzilishi yashirilgan ma'lumot modeli","Fizik xotira asosidagi ma'lumot modeli","Axborotni uzatishga mo'ljallangan model","Tashqi qurilmalarni tavsiflovchi model"],"c":0},{"q":"Abstrakt tiplar misoliga qaysi biri kiradi?","o":["Sensorli ekran interfeysi","Stack (stek) ma'lumot tuzilmasi","Tasma printer qurilmasi","Uzatish kabeli vositasi"],"c":1},{"q":"Iterator yordamida ma'lumotlar ustida qanday amallarni bajarish mumkin?","o":["Faqat o'chirish amali bajariladi","Faqat qo'shish amali bajariladi","Elementlar bo'ylab yurish va murojaat qilish","Faqat saralash amali bajariladi"],"c":2},{"q":"Iteratorlarning qaysi turi elementlarga faqat oldinga qarab harakatlanadi?","o":["Bidirectional iterator turi","Random access iterator turi","Reverse iterator turi","Forward iterator turi"],"c":3},{"q":"Iteratorning asosiy vazifasi nima?","o":["Konteyner elementlariga tartibli murojaat qilish","Ma'lumotlarni avtomatik saralab berish","Xotirani dinamik ravishda kengaytirish","Tugunlar sonini hisoblab berish"],"c":0},{"q":"Lug'at (Dictionary) nima?","o":["Faqat kalitlardan iborat tuzilma","Kalit va qiymat juftliklarini saqlovchi tuzilma","Faqat qiymatdan iborat tuzilma","Ketma-ket elementlardan iborat tuzilma"],"c":1},{"q":"Lug'atda kalit bo'yicha qiymat qidirish qanday murakkablikda bo'ladi?","o":["O(n) murakkablikka ega bo'ladi","O(log n) murakkablikka ega bo'ladi","O(1) ga yaqin murakkablikka ega bo'ladi","O(n²) murakkablikka ega bo'ladi"],"c":2},{"q":"Lug'atdagi kalit topilmasa nima sodir bo'ladi?","o":["Yangi kalit avtomatik yaratiladi","Qidiruv qayta boshlanadi","Xatolik kodi hosil qilinadi","Mos qiymat mavjud emasligi aniqlanadi"],"c":3},{"q":"Lug'atni qanday ma'lumotlar tuzilmasi yordamida amalga oshirish mumkin?","o":["Xesh jadval yordamida amalga oshirish mumkin","Chiziqli navbat yordamida amalga oshirish mumkin","Oddiy massiv yordamida amalga oshirish mumkin","Bir bog'lamli ro'yxat yordamida amalga oshirish mumkin"],"c":0},{"q":"Ma'lumotlar bazasida xesh funksiyalari nima uchun kerak?","o":["Grafik tasvirlarni saqlash uchun kerak","Tezkor qidiruv va indekslash uchun kerak","Fayllarni siqish uchun kerak","Matnlarni formatlash uchun kerak"],"c":1},{"q":"Ma'lumotlar tuzilmalarining ikkiga bo'linishi nimani bildiradi?","o":["Faqat sonli va matnli turlarni bildiradi","Statik va dinamik fayllarni bildiradi","Chiziqli va chiziqsiz tuzilmalarni bildiradi","Faqat ichki va tashqi xotirani bildiradi"],"c":2},{"q":"Ma'lumotlar tuzilmasi nima?","o":["Dastur interfeysining tashqi qismi","Operatsion tizimning ichki qismi","Axborotni uzatish vositasi","Ma'lumotlarni tashkil etish va saqlash usuli"],"c":3},{"q":"Ma'lumotlar tuzilmasining asosiy xususiyatlaridan biri nima?","o":["Ma'lumotlarga samarali murojaat qilish imkoniyati","Faqat grafik ko'rinishda ishlash imkoniyati","Faqat matnli ma'lumotlarni saqlash imkoniyati","Tarmoq qurilmalarini boshqarish imkoniyati"],"c":0},{"q":"Ma'lumotlarni ifodalash bosqichlaridan biri nima?","o":["Faqat kod yozish bosqichi","Abstrakt modelni shakllantirish bosqichi","Qurilma tanlash bosqichi","Dastur kompilyatsiyasi bosqichi"],"c":1},{"q":"Ma'lumotlarning boshlang'ich turi qanday bo'ladi?","o":["Murakkab (complex) ma'lumot turi","Chiziqsiz (nonlinear) ma'lumot turi","Oddiy (primitive) ma'lumot turi","Dinamik (dynamic) ma'lumot turi"],"c":2},{"q":"Ochiq adresatsiyalash usuli nima?","o":["Xesh to'qnashuvini bo'sh katak qidirib hal qilish usuli","Ma'lumotlarni siqib saqlash usuli","Tugunlarni saralash orqali qidirish usuli","Grafni qatlamlarga ajratish usuli"],"c":0},{"q":"Qaysi algoritm rekursiv ishlaydi?","o":["Deykstra algoritmi odatda ishlaydi","Merge Sort algoritmi rekursiv ishlaydi","BFS algoritmi rekursiv ishlaydi","Navbat algoritmi rekursiv ishlaydi"],"c":1},{"q":"Random access iterator qaysi ma'lumotlar tuzilmasida keng qo'llanadi?","o":["Bog'langan ro'yxat tuzilmasida","Massiv va vector kabi tuzilmalarda","Navbat va stek tuzilmalarida","Qo'shnilik ro'yxati tuzilmasida"],"c":1},{"q":"Rekursiv algoritm nima?","o":["Takrorlanuvchi sikl asosidagi algoritm","Faqat massiv bilan ishlovchi algoritm","O'zini o'zi chaqiruvchi algoritm","Tasodifiy tanlash asosidagi algoritm"],"c":2},{"q":"Rekursiv algoritm samaradorligi nimaga bog'liq?","o":["Faqat protsessor tezligiga bog'liq","Faqat xotira hajmiga bog'liq","Faqat dasturlash tiliga bog'liq","Chaqiriqlar soni va masala tuzilishiga bog'liq"],"c":3},{"q":"Rekursiv algoritmda \"bazaviy holat\" nima?","o":["Rekursiyani to'xtatuvchi shart hisoblanadi","Rekursiyani takrorlovchi qism hisoblanadi","Algoritmning oxirgi natijasi hisoblanadi","O'zgaruvchilarni saqlovchi qism hisoblanadi"],"c":0},{"q":"Rekursiv funksiyalar qanday tuzilmada saqlanadi?","o":["Navbat tuzilmasida saqlanadi","Stek xotirasida saqlanadi","Xesh jadvalda saqlanadi","Qo'shnilik ro'yxatida saqlanadi"],"c":1},{"q":"Rekursiv funksiyaning asosiy xususiyati nima?","o":["Faqat bitta qiymat qaytarishi","Faqat sikl operatoridan foydalanishi","O'zini o'zi chaqirish imkoniyatiga ega ligi","Har doim massiv bilan ishlashi"],"c":2},{"q":"Rekursiv funksiyaning kamchiligi nima bo'lishi mumkin?","o":["Faqat sonlar bilan ishlashi","Faqat bitta natija qaytarishi","Har doim sekin ishlashi","Ko'p xotira sarfi va stek to'lishi mumkinligi"],"c":3},{"q":"Rekursiya qanday hollarda to'xtaydi?","o":["Bazaviy holat bajarilganda to'xtaydi","Sikl operatori yakunlanganda to'xtaydi","Xotira to'lganda avtomatik to'xtaydi","Tugunlar soni kamayganda to'xtaydi"],"c":0},{"q":"Rekursiyani iteratsiyaga nisbatan farqlovchi jihat nima?","o":["Faqat massivlarda ishlashi","Funksiyaning o'zini chaqirishidan foydalanishi","Faqat graf masalalarida ishlashi","Natijani oldindan hisoblab qo'yishi"],"c":1},{"q":"Tail-recursion nima?","o":["Rekursiyasiz ishlaydigan funksiya turi","Bir nechta bazaviy holatli rekursiya turi","Oxirgi amali rekursiv chaqiriq bo'lgan rekursiya","Faqat sikl yordamida ishlovchi rekursiya"],"c":2},{"q":"Xesh funksiyaning yaxshi bo'lishi uchun nima kerak?","o":["Faqat katta hajmli xotira kerak","Qiymatlarni bir tekis taqsimlashi kerak","Faqat sonli ma'lumotlarni qabul qilishi kerak","Faqat kichik jadvalda ishlashi kerak"],"c":1},{"q":"Xesh funksiyasi qanday ishlaydi?","o":["Kalitni saralash orqali ishlaydi","Kalitni siqish orqali ishlaydi","Kalitdan indeks qiymatini hosil qiladi","Kalitni matritsaga aylantiradi"],"c":2},{"q":"Xesh funksiyasi qanday kirishni qamrab oladi?","o":["Faqat sonli qiymatlarni qamrab oladi","Faqat matnli qiymatlarni qamrab oladi","Faqat butun sonlarni qamrab oladi","Turli ko'rinishdagi kalit qiymatlarni qamrab oladi"],"c":3}]}]};
+
+/* ======================= APP LOGIC ======================= */
+(function(){
+  "use strict";
+
+  const STORAGE_PREFIX = "dsa_quiz_";
+  const PROGRESS_KEY = STORAGE_PREFIX + "progress";
+  const BEST_KEY = STORAGE_PREFIX + "best";
+
+  const appEl = document.getElementById('app');
+  const toastEl = document.getElementById('toast');
+
+  let toastTimer = null;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toastEl.classList.remove('show'), 2200);
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      if(!raw) return null;
+      return JSON.parse(raw);
+    }catch(e){ return null; }
+  }
+  function saveProgress(state){
+    try{ localStorage.setItem(PROGRESS_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function clearProgress(){
+    try{ localStorage.removeItem(PROGRESS_KEY); }catch(e){}
+  }
+  function loadBest(){
+    try{
+      const raw = localStorage.getItem(BEST_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveBest(best){
+    try{ localStorage.setItem(BEST_KEY, JSON.stringify(best)); }catch(e){}
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[m]));
+  }
+
+  function formatTime(sec){
+    sec = Math.max(0, Math.round(sec));
+    const m = Math.floor(sec/60);
+    const s = sec % 60;
+    return (m<10?'0':'')+m + ':' + (s<10?'0':'')+s;
+  }
+
+  /* ---------------- App State ---------------- */
+  // state.mode: 'home' | 'test' | 'results'
+  let state = {
+    mode: 'home'
+  };
+
+  let testState = null; // active test session
+  let timerInterval = null;
+
+  function findCategory(key){
+    return TEST_DATA.categories.find(c => c.key === key);
+  }
+
+  function buildFreshSession(catKey){
+    const cat = findCategory(catKey);
+    const order = shuffle(cat.questions.map((_,i)=>i));
+    return {
+      catKey: catKey,
+      order: order, // indices into cat.questions, randomized order
+      current: 0,
+      answers: {}, // idx(in order array pos) -> {selected, correct, optOrder}
+      optOrders: {}, // pos -> array of option indices (shuffled per question)
+      startedAt: Date.now(),
+      elapsedBeforePause: 0
+    };
+  }
+
+  function getOptOrder(pos, qIndex, cat){
+    if(!testState.optOrders[pos]){
+      const n = cat.questions[qIndex].o.length;
+      testState.optOrders[pos] = shuffle([...Array(n).keys()]);
+    }
+    return testState.optOrders[pos];
+  }
+
+  /* ---------------- Rendering: HOME ---------------- */
+  function renderHome(){
+    stopTimer();
+    const best = loadBest();
+    const progress = loadProgress();
+
+    let resumeHtml = '';
+    if(progress && progress.catKey){
+      const cat = findCategory(progress.catKey);
+      const answeredCount = Object.keys(progress.answers||{}).length;
+      resumeHtml = `
+        <div class="resume-banner">
+          <span>⏳ <strong>${escapeHtml(cat.name)}</strong> testi yakunlanmagan — ${answeredCount}/${cat.questions.length} savol javob berilgan.</span>
+          <span class="actions">
+            <button class="btn btn-accent btn-sm" id="resumeBtn">Davom ettirish</button>
+            <button class="btn btn-outline btn-sm" id="discardBtn">Bekor qilish</button>
+          </span>
+        </div>`;
+    }
+
+    const cards = TEST_DATA.categories.map(cat => {
+      const b = best[cat.key];
+      const bestHtml = b ? `<span class="best">Eng yaxshi: ${b}%</span>` : `<span>Hali sinalmagan</span>`;
+      return `
+        <button class="cat-card" data-cat="${cat.key}">
+          <span class="cat-arrow">↗</span>
+          <span class="cat-icon">${cat.icon}</span>
+          <h3>${escapeHtml(cat.name)}</h3>
+          <p class="cat-desc">${escapeHtml(cat.desc)}</p>
+          <span class="cat-meta">
+            <span class="pill">${cat.questions.length} savol</span>
+            ${bestHtml}
+          </span>
+        </button>`;
+    }).join('');
+
+    appEl.innerHTML = `
+      <div class="wrap screen" id="homeScreen">
+        <div class="home-header">
+          <span class="eyebrow">✺ Bilim Sinovi</span>
+          <h1>Ma'lumotlar Tuzilmalari &amp; Algoritmlar</h1>
+          <p>180 ta savol, oltita mavzu bo'yicha taqsimlangan. Bilimingizni sinab ko'ring — har bir urinish tasodifiy tartibda bo'ladi.</p>
+        </div>
+        ${resumeHtml}
+        <div class="cat-grid">${cards}</div>
+        <footer class="app-footer">Har bir kategoriya 30 savoldan iborat · Natijalar mahalliy xotirada saqlanadi</footer>
+      </div>
+    `;
+
+    appEl.querySelectorAll('.cat-card').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const catKey = btn.getAttribute('data-cat');
+        const existing = loadProgress();
+        if(existing && existing.catKey === catKey){
+          startTest(catKey, existing);
+        } else {
+          startTest(catKey, null);
+        }
+      });
+    });
+
+    const resumeBtn = document.getElementById('resumeBtn');
+    if(resumeBtn){
+      resumeBtn.addEventListener('click', ()=>{
+        startTest(progress.catKey, progress);
+      });
+    }
+    const discardBtn = document.getElementById('discardBtn');
+    if(discardBtn){
+      discardBtn.addEventListener('click', ()=>{
+        clearProgress();
+        renderHome();
+        showToast("Yakunlanmagan test bekor qilindi");
+      });
+    }
+  }
+
+  /* ---------------- Test flow ---------------- */
+  function startTest(catKey, resumeData){
+    if(resumeData){
+      testState = resumeData;
+      // restore optOrders keys as numbers already fine since JSON keys are strings; ok as-is (used as object)
+    } else {
+      testState = buildFreshSession(catKey);
+      saveProgress(testState);
+    }
+    state.mode = 'test';
+    renderTest(true);
+  }
+
+  let locking = false; // prevent double click during transitions
+
+  function renderTest(isEntering){
+    const cat = findCategory(testState.catKey);
+    const total = testState.order.length;
+    const pos = testState.current;
+    const qIndex = testState.order[pos];
+    const q = cat.questions[qIndex];
+    const optOrder = getOptOrder(pos, qIndex, cat);
+    const answerRec = testState.answers[pos];
+
+    const progressPct = Math.round(((pos)/total)*100);
+
+    const optionsHtml = optOrder.map((origIdx, i) => {
+      const letter = String.fromCharCode(65+i);
+      let cls = 'opt';
+      let icon = '';
+      if(answerRec){
+        cls += ' locked';
+        if(origIdx === q.c){
+          cls += ' correct';
+          icon = checkIcon();
+        } else if(origIdx === answerRec.selected){
+          cls += ' incorrect';
+          icon = crossIcon();
+        } else {
+          cls += ' dim';
+        }
+      }
+      return `
+        <button class="${cls}" data-orig="${origIdx}" ${answerRec ? 'tabindex="-1"' : ''}>
+          <span class="opt-letter">${letter}</span>
+          <span class="opt-text">${escapeHtml(q.o[origIdx])}</span>
+          <span class="opt-icon">${icon}</span>
+        </button>`;
+    }).join('');
+
+    let feedbackHtml = '';
+    if(answerRec){
+      if(answerRec.correct){
+        feedbackHtml = `<div class="feedback good show">✓ &nbsp;To'g'ri javob! Ajoyib.</div>`;
+      } else {
+        feedbackHtml = `<div class="feedback bad show">✗ &nbsp;Noto'g'ri. To'g'ri javob yashil rangda ko'rsatildi.</div>`;
+      }
+    }
+
+    const isFirst = pos === 0;
+    const isLast = pos === total-1;
+
+    appEl.innerHTML = `
+      <div class="wrap screen" id="testScreen">
+        <div class="test-topbar">
+          <div class="test-cat-tag"><span class="dot"></span>${cat.icon} ${escapeHtml(cat.name)}</div>
+          <div class="test-progress-num">${pos+1} / ${total}</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+
+        <div class="q-card">
+          <div class="q-index">Savol ${pos+1}</div>
+          <div class="q-text">${escapeHtml(q.q)}</div>
+
+          <div class="shuffle-row">
+            <button class="shuffle-btn" id="shuffleBtn" ${answerRec ? 'disabled style="opacity:.35;cursor:not-allowed;"' : ''}>
+              ${shuffleIcon()} Javoblarni aralashtirish
+            </button>
+          </div>
+
+          <div class="options">${optionsHtml}</div>
+          ${feedbackHtml}
+        </div>
+
+        <div class="nav-row">
+          <button class="btn btn-outline" id="prevBtn" ${isFirst ? 'disabled' : ''}>← Oldingi</button>
+          <div class="side">
+            <button class="btn btn-ghost" id="finishBtn">Testni yakunlash</button>
+            <button class="btn btn-primary" id="nextBtn" ${answerRec ? '' : 'disabled'}>${isLast ? "Yakunlash" : "Keyingi →"}</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if(isEntering){
+      const el = document.getElementById('testScreen');
+    }
+
+    // Option click handlers
+    if(!answerRec){
+      appEl.querySelectorAll('.opt').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          if(locking) return;
+          locking = true;
+          const orig = parseInt(btn.getAttribute('data-orig'),10);
+          const correct = orig === q.c;
+          testState.answers[pos] = { selected: orig, correct: correct };
+          saveProgress(testState);
+          renderTest(false);
+          setTimeout(()=>{ locking = false; }, 250);
+        });
+      });
+    }
+
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    if(shuffleBtn && !answerRec){
+      shuffleBtn.addEventListener('click', ()=>{
+        if(locking) return;
+        shuffleBtn.classList.add('spin');
+        testState.optOrders[pos] = shuffle(optOrder);
+        saveProgress(testState);
+        setTimeout(()=> renderTest(false), 180);
+      });
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', ()=>{
+      if(locking || isFirst) return;
+      testState.current--;
+      saveProgress(testState);
+      renderTest(false);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', ()=>{
+      if(locking) return;
+      if(!testState.answers[pos]) return;
+      if(isLast){
+        goToResults();
+      } else {
+        testState.current++;
+        saveProgress(testState);
+        renderTest(false);
+      }
+    });
+
+    document.getElementById('finishBtn').addEventListener('click', ()=>{
+      if(locking) return;
+      confirmFinish();
+    });
+  }
+
+  function confirmFinish(){
+    const total = testState.order.length;
+    const answered = Object.keys(testState.answers).length;
+    const remaining = total - answered;
+    const msg = remaining > 0
+      ? `Siz hali ${remaining} ta savolga javob bermadingiz. Testni baribir yakunlashni xohlaysizmi?`
+      : `Testni yakunlashni tasdiqlaysizmi? Natijalaringiz saqlanadi.`;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="modal-box">
+        <h3>Testni yakunlash</h3>
+        <p>${msg}</p>
+        <div class="modal-actions">
+          <button class="btn btn-outline" id="cancelFinish">Bekor qilish</button>
+          <button class="btn btn-accent" id="okFinish">Ha, yakunlash</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    document.getElementById('cancelFinish').addEventListener('click', ()=> backdrop.remove());
+    backdrop.addEventListener('click', (e)=>{ if(e.target === backdrop) backdrop.remove(); });
+    document.getElementById('okFinish').addEventListener('click', ()=>{
+      backdrop.remove();
+      goToResults();
+    });
+  }
+
+  function goToResults(){
+    testState.finishedAt = Date.now();
+    saveProgress(testState);
+    state.mode = 'results';
+    renderResults();
+  }
+
+  /* ---------------- Results ---------------- */
+  function renderResults(){
+    stopTimer();
+    const cat = findCategory(testState.catKey);
+    const total = testState.order.length;
+    let correct = 0, incorrect = 0, unanswered = 0;
+    const wrongItems = [];
+
+    testState.order.forEach((qIndex, pos) => {
+      const rec = testState.answers[pos];
+      const q = cat.questions[qIndex];
+      if(!rec){
+        unanswered++;
+        wrongItems.push({ q, selectedText: null, correctText: q.o[q.c] });
+        return;
+      }
+      if(rec.correct){ correct++; }
+      else {
+        incorrect++;
+        wrongItems.push({ q, selectedText: q.o[rec.selected], correctText: q.o[q.c] });
+      }
+    });
+
+    const scorePct = Math.round((correct/total)*100);
+    let grade, gradeColor;
+    if(scorePct >= 90){ grade = "A'lo"; }
+    else if(scorePct >= 75){ grade = "Yaxshi"; }
+    else if(scorePct >= 60){ grade = "Qoniqarli"; }
+    else if(scorePct >= 40){ grade = "O'rtacha"; }
+    else { grade = "Qayta urinib ko'ring"; }
+
+    const elapsedSec = ((testState.finishedAt || Date.now()) - testState.startedAt) / 1000;
+
+    // save best score
+    const best = loadBest();
+    if(!best[cat.key] || scorePct > best[cat.key]){
+      best[cat.key] = scorePct;
+      saveBest(best);
+    }
+
+    const reviewHtml = wrongItems.length === 0
+      ? `<div class="q-card" style="text-align:center; padding:40px;"><div style="font-size:40px; margin-bottom:10px;">🎉</div><div style="font-weight:600;">Barcha savollarga to'g'ri javob berdingiz!</div></div>`
+      : wrongItems.map(item => `
+        <div class="review-item">
+          <div class="review-q">${escapeHtml(item.q.q)}</div>
+          ${item.selectedText !== null ? `
+          <div class="review-row wrong">
+            <span class="tag">Sizning javobingiz</span>
+            <span class="txt">${escapeHtml(item.selectedText)}</span>
+          </div>` : `
+          <div class="review-row wrong">
+            <span class="tag">Javob berilmagan</span>
+            <span class="txt">Bu savolga javob tanlanmagan</span>
+          </div>`}
+          <div class="review-row right">
+            <span class="tag">To'g'ri javob</span>
+            <span class="txt">${escapeHtml(item.correctText)}</span>
+          </div>
+        </div>
+      `).join('');
+
+    appEl.innerHTML = `
+      <div class="wrap screen" id="resultsScreen">
+        <div class="results-hero">
+          <div class="grade-ring" style="--pct:${scorePct}">
+            <div class="grade-inner">
+              <div class="pct">${scorePct}%</div>
+              <div class="letter">${escapeHtml(grade)}</div>
+            </div>
+          </div>
+          <h2>${cat.icon} ${escapeHtml(cat.name)}</h2>
+          <p>Test yakunlandi — natijalaringiz quyida keltirilgan</p>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box"><div class="val">${total}</div><div class="lbl">Jami savol</div></div>
+          <div class="stat-box good"><div class="val">${correct}</div><div class="lbl">To'g'ri</div></div>
+          <div class="stat-box bad"><div class="val">${incorrect + unanswered}</div><div class="lbl">Noto'g'ri</div></div>
+          <div class="stat-box"><div class="val">${formatTime(elapsedSec)}</div><div class="lbl">Sarflangan vaqt</div></div>
+        </div>
+
+        <div class="review-section">
+          <h3>Batafsil tahlil</h3>
+          ${reviewHtml}
+        </div>
+
+        <div class="results-actions">
+          <button class="btn btn-accent btn-wide" id="restartBtn">↻ Testni qayta boshlash</button>
+          <button class="btn btn-outline btn-wide" id="backBtn">← Kategoriyalarga qaytish</button>
+        </div>
+      </div>
+    `;
+
+    clearProgress();
+
+    document.getElementById('restartBtn').addEventListener('click', ()=>{
+      startTest(cat.key, null);
+    });
+    document.getElementById('backBtn').addEventListener('click', ()=>{
+      state.mode = 'home';
+      renderHome();
+    });
+  }
+
+  function stopTimer(){
+    if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  }
+
+  /* ---------------- Icons ---------------- */
+  function checkIcon(){
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+  }
+  function crossIcon(){
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+  }
+  function shuffleIcon(){
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>`;
+  }
+
+  /* ---------------- Init ---------------- */
+  function init(){
+    renderHome();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
